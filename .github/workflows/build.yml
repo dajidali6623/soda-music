@@ -5,6 +5,8 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -21,13 +23,9 @@ jobs:
           zip -qry SodaMusic-unsigned.ipa Payload
       - name: Release IPA
         if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: gh release create "build-${{ github.run_number }}" SodaMusic-unsigned.ipa --title "build ${{ github.run_number }}" --notes "unsigned IPA"
       - name: Release log on failure
         if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          tail -n 200 build.log > build-tail.log || true
-          gh release create "log-${{ github.run_number }}" build-tail.log --title "log ${{ github.run_number }}" --notes "build log" || true
+          tail -n 300 build.log > build-tail.log || echo 'no build.log' > build-tail.log
+          gh release create "log-${{ github.run_number }}" build-tail.log --title "log ${{ github.run_number }}" --notes "build log" || gh release upload "log-${{ github.run_number }}" build-tail.log --clobber || true
