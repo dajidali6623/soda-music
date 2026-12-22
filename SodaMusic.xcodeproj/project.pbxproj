@@ -1,0 +1,98 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		66712A6E74C5ECB65188F17C /* SodaMusicApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31DD1E79306651B1CD73CFCB; };
+		FB73BE2A7887F32D512EC848 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2D059072C1E33E64D7DCDF; };
+		E0FADF967BE69B1E9F5982E1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B4EFE066E4E15DF67EF08EE; };
+		1D3DF2DDF1D670EFD8A426F8 /* SodaAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F7B7AE287BCE005CE08BAD; };
+		77EC7D2B1FEEC70FA8556ED4 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4EDA52B683BEF4C6C823B1; };
+		8046A18B3D8F5C21ABE1AFD5 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE504BA7C97F6EA8B25414A; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		D2A57DC1D883FD21FB995169 /* SodaMusic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SodaMusic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31DD1E79306651B1CD73CFCB /* SodaMusicApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SodaMusicApp.swift; sourceTree = "<group>"; };
+		4D2D059072C1E33E64D7DCDF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		8B4EFE066E4E15DF67EF08EE /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		27F7B7AE287BCE005CE08BAD /* SodaAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SodaAPI.swift; sourceTree = "<group>"; };
+		EC4EDA52B683BEF4C6C823B1 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		1DE504BA7C97F6EA8B25414A /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				DB0F6F37EBEB6EA094891243 /* SodaMusic */,
+			);
+			sourceTree = "<group>";
+		};
+		DB0F6F37EBEB6EA094891243 /* SodaMusic */ = {
+			isa = PBXGroup;
+			children = (
+				31DD1E79306651B1CD73CFCB /* SodaMusicApp.swift */,
+				4D2D059072C1E33E64D7DCDF /* ContentView.swift */,
+				8B4EFE066E4E15DF67EF08EE /* Models.swift */,
+				27F7B7AE287BCE005CE08BAD /* SodaAPI.swift */,
+				EC4EDA52B683BEF4C6C823B1 /* LoginView.swift */,
+				1DE504BA7C97F6EA8B25414A /* Player.swift */,
+			);
+			path = SodaMusic;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* SodaMusic */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD5B959833E219C36151D647;
+			buildPhases = (
+				25D902C24283AB8CFBAC54DF /* Sources */,
+			);
+			name = SodaMusic;
+			productName = SodaMusic;
+			productReference = D2A57DC1D883FD21FB995169 /* SodaMusic.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		4DC844ABCCFC0D132D087C1C /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+			buildConfigurationList = 161747EC4DC9F55F17601955;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh-Hans;
+			hasScannedForEncodings = 0;
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* SodaMusic */,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXSourcesBuildPhase section */
+		25D902C24283AB8CFBAC54DF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				66712A6E74C5ECB65188F17C /* SodaMusicApp.swift in Sources */,
+				FB73BE2A7887F32D512EC848 /* ContentView.swift in Sources */,
+				E0FADF967BE69B1E9F5982E1 /* Models.swift in Sources */,
+				1D3DF2DDF1D670EFD8A426F8 /* SodaAPI.swift in Sources */,
+				77EC7D2B1FEEC70FA8556ED4 /* LoginView.swift in Sources */,
+				8046A18B3D8F5C21ABE1AFD5 /* Player.swift in Sources */,
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+/* Begin XCBuildConfiguration section */
+		8277E0910D750195B4487976 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		4B43B0AEE35624CD95B91018 /* Release */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		626726E60BD1215F36719A30 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UIBackgroundModes = audio; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.sodamusic; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Debug; };
+		E7D707A26E7F7B6FF52C489C /* Release */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UIBackgroundModes = audio; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.sodamusic; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Release; };
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		161747EC4DC9F55F17601955 = {isa = XCConfigurationList; buildConfigurations = (8277E0910D750195B4487976, 4B43B0AEE35624CD95B91018); defaultConfigurationName = Release; };
+		DD5B959833E219C36151D647 = {isa = XCConfigurationList; buildConfigurations = (626726E60BD1215F36719A30, E7D707A26E7F7B6FF52C489C); defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 4DC844ABCCFC0D132D087C1C;
+}

@@ -1,0 +1,33 @@
+name: Build unsigned IPA
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project SodaMusic.xcodeproj -scheme SodaMusic \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+      - name: Package IPA
+        if: success()
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/SodaMusic.app Payload/
+          zip -qry SodaMusic-unsigned.ipa Payload
+      - name: Release IPA
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" SodaMusic-unsigned.ipa --title "build ${{ github.run_number }}" --notes "unsigned IPA"
+      - name: Release log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -n 200 build.log > build-tail.log || true
+          gh release create "log-${{ github.run_number }}" build-tail.log --title "log ${{ github.run_number }}" --notes "build log" || true
