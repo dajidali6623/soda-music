@@ -116,7 +116,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(track.name).lineLimit(1).font(.subheadline.weight(.medium))
                     Text(player.errorText ?? track.artists).lineLimit(1)
-                        .font(.caption).foregroundStyle(player.errorText == nil ? .secondary : .red)
+                        .font(.caption).foregroundStyle(player.errorText == nil ? Color.secondary : Color.red)
                 }
                 Spacer()
                 if player.loading { ProgressView() }
@@ -173,7 +173,7 @@ struct TrackRow: View {
                 placeholder: { Color.secondary.opacity(0.2) }
                 .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 2) {
-                Text(track.name).lineLimit(1).foregroundStyle(playing ? .tint : .primary)
+                Text(track.name).lineLimit(1).foregroundStyle(playing ? Color.accentColor : Color.primary)
                 Text(track.artists).lineLimit(1).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
