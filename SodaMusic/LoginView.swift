@@ -40,7 +40,7 @@ struct LoginView: View {
                     status = "登录成功"; onSuccess(); dismiss()
                 case .error(let text): status = text
                 }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity).opacity(0.01).allowsHitTesting(false))
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).opacity(1).allowsHitTesting(false))
         }
     }
 
@@ -69,6 +69,7 @@ struct LoginWebView: UIViewRepresentable {
         config.websiteDataStore = .nonPersistent()
         config.userContentController.add(context.coordinator, name: "sodaLogin")
         let web = WKWebView(frame: .zero, configuration: config)
+        web.customUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
         context.coordinator.webView = web
         Task { await context.coordinator.start() }
         return web
@@ -150,6 +151,7 @@ struct LoginWebView: UIViewRepresentable {
             }
             function checked(v, stage) {
               const code = [v?.data?.error_code, v?.error_code, v?.status_code].map(Number).find(x=>Number.isFinite(x)&&x!==0);
+              if (code === 2046) throw new Error('汽水要求官方安全验证（2046），请先在官方 App 完成验证后重新取码');
               if (code || v?.message !== 'success') throw new Error('汽水'+stage+'失败（错误码 '+(code||'未提供')+'）');
               return v.data;
             }
