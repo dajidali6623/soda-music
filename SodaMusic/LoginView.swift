@@ -40,7 +40,7 @@ struct LoginView: View {
                     status = "登录成功"; onSuccess(); dismiss()
                 case .error(let text): status = text
                 }
-            }.frame(width: 1, height: 1).opacity(0.01))
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).opacity(0.01).allowsHitTesting(false))
         }
     }
 
@@ -122,7 +122,7 @@ struct LoginWebView: UIViewRepresentable {
 
         static func pageHTML(deviceID: String, installID: String) -> String {
             """
-            <!doctype html><html><head><meta charset="utf-8"></head><body><script>
+            <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><script>
             const post = (type, extra) => window.webkit.messageHandlers.sodaLogin.postMessage({type, ...extra});
             const delay = ms => new Promise(r => setTimeout(r, ms));
             const cookie = n => document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(n+'='))?.slice(n.length+1) || '';
@@ -133,7 +133,7 @@ struct LoginWebView: UIViewRepresentable {
             async function request(path, fields, body, json) {
               const url = new URL(path, 'https://api.qishui.com');
               if (fields) for (const [k,v] of Object.entries(fields)) url.searchParams.set(k,v);
-              const headers = {Accept:'application/json'};
+              const headers = {Accept:'application/json, text/javascript'};
               if (path.startsWith('/passport/')) {
                 url.searchParams.set('p_zt', window.$SECURE_VERSION || '0');
                 url.searchParams.set('p_bd', window._sdkGlueVersionMap?.bdmsVersion || '0');
@@ -166,7 +166,7 @@ struct LoginWebView: UIViewRepresentable {
                 if (Date.now() > deadline) throw new Error('汽水登录组件初始化超时');
                 await delay(100);
               }
-              const info = {hardwareConcurrency:navigator.hardwareConcurrency, webdriver:navigator.webdriver===true,
+              const info = {hardwareConcurrency:navigator.hardwareConcurrency, webdriver:navigator.webdriver===true, plugins:navigator.plugins?.length, notificationPermission:window.Notification?.permission || 'none',
                 innerHeight, innerWidth, outerHeight, outerWidth,
                 request_host:location.host, request_pathname:location.pathname,
                 browser:{t:String(Date.now()).split('').reverse().join('')}};
@@ -195,9 +195,16 @@ struct LoginWebView: UIViewRepresentable {
                 post('qr', {url: scan});
                 const body = String(new URLSearchParams({...extra, is_frontier:'true', token:data.token}));
                 const deadline = Date.now() + 210000;
+                let failures = 0;
                 while (Date.now() < deadline) {
                   await delay(2000);
-                  const result = checked(await request('/passport/web/check_qrconnect/', common, body), '扫码确认');
+                  while (document.hidden && Date.now() < deadline) await delay(500);
+                  let result;
+                  try { result = checked(await request('/passport/web/check_qrconnect/', common, body), '扫码确认'); failures = 0; }
+                  catch (e) {
+                    if (/2156|TypeError|AbortError|Failed to fetch/.test(e.message) && ++failures <= 5) continue;
+                    throw e;
+                  }
                   const state = String(result?.status);
                   if (state === 'confirmed' || state === '3') { post('confirmed'); return; }
                   if (state === 'scanned' || state === '2') post('scanned');
