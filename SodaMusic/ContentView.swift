@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// iOS 26 Liquid Glass 守卫：26+ 用系统 glassEffect，低版本回退材质
 extension View {
@@ -29,6 +30,7 @@ struct ContentView: View {
     @State private var errorText: String?
     @State private var tab = 0
     @State private var showPlayer = false
+    @State private var didAutoStart = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -130,13 +132,29 @@ struct ContentView: View {
         }
     }
 
-    private func loadAll() async { await loadRecommend(reset: true); await loadLibrary() }
+    private func loadAll() async {
+        await loadRecommend(reset: true)
+        autoStartRecommend()
+        await loadLibrary()
+    }
+
+    /// QQ音乐简洁版式：打开 App（已登录）或刚登录完，直接进入推荐播放页
+    private func autoStartRecommend() {
+        guard loggedIn, !didAutoStart, player.current == nil, !tracks.isEmpty else { return }
+        didAutoStart = true
+        player.play(queue: tracks, startAt: 0)
+        showPlayer = true
+    }
     private func loadRecommend(reset: Bool) async {
         guard loggedIn else { return }
         loading = true; defer { loading = false }
         do {
             let batch = try await SodaAPI.shared.recommendedTracks(mode: mode)
             tracks = reset ? batch : tracks + batch.filter { t in !tracks.contains { $0.id == t.id } }
+            // 上滑换歌续批：正在播推荐队列时把新一批接上，不打断当前歌
+            if let cur = player.current, let idx = tracks.firstIndex(where: { $0.id == cur.id }) {
+                player.queue = tracks; player.index = idx
+            }
             errorText = tracks.isEmpty ? "汽水没有返回推荐歌曲" : nil
         } catch { errorText = (error as? LocalizedError)?.errorDescription }
     }
@@ -202,6 +220,7 @@ struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var liked = false
     @State private var scrubbing: Double? = nil
+    @State private var dragOffset: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -238,14 +257,38 @@ struct NowPlayingView: View {
                     }
                     progress
                     controls(track: track)
+                    // 自动进入但没出声时提示点一次；平时提示上滑换歌
+                    Text(player.isPlaying || player.loading ? "上滑下一首 · 下滑上一首" : "点播放开始听歌 · 上滑下一首")
+                        .font(.caption).foregroundStyle(.white.opacity(0.65))
+                        .padding(.horizontal, 14).padding(.vertical, 7).liquidGlassButton()
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 28).padding(.top, 18).padding(.bottom, 30)
+                .offset(y: dragOffset)
+                .opacity(1 - min(abs(dragOffset) / 420, 0.45))
+                .simultaneousGesture(swipeGesture)
             } else {
                 Text("还没有在播的歌").foregroundStyle(.white)
             }
         }
         .onChange(of: player.current?.id) { liked = false }
+    }
+
+    /// 像刷短视频：上滑下一首、下滑上一首（纵向为主才触发，不抢进度条横拖）
+    private var swipeGesture: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onChanged { v in
+                if abs(v.translation.height) > abs(v.translation.width) {
+                    dragOffset = v.translation.height * 0.55
+                }
+            }
+            .onEnded { v in
+                let dy = v.translation.height
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { dragOffset = 0 }
+                guard abs(dy) > 70, abs(dy) > abs(v.translation.width) else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if dy < 0 { player.next() } else { player.previous() }
+            }
     }
 
     private var background: some View {

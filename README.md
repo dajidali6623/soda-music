@@ -10,7 +10,7 @@ SwiftUI iOS App 原型：听汽水音乐推荐 + 自己收藏，能听歌就行�
   用汽水 App 扫码确认，会话 Cookie 交回本机。不索要账号密码。
 - 推荐：播放推荐 / 熟悉模式 / 新鲜模式（`/luna/pc/feed/song-tab`），再来一批续页。
 - 我的收藏：自建/收藏/系统歌单列表（`/luna/pc/me/playlist`）、歌单曲目、左滑喜欢。
-- 播放：`/luna/track` 授权取 AAC 地址，AVPlayer 播放，队列上下首，迷你播放器玻璃条。
+- 播放：`/luna/track` 授权取 AAC 地址，AVPlayer 播放，队列上下首，迷你播放器玻璃条；打开 App 登录后自动进入推荐播放页，播放页上滑下一首、下滑上一首（像刷短视频）。
 - 设备匿名注册、PC 合同参数与正文 MD5 摘要头、16 位 ID 防精度丢失。
 
 协议事实参考 MIT 开源插件 xTreeRoot/mygo-music-soda 的公开说明，代码独立实现，
