@@ -26,7 +26,7 @@ final class SodaAPI {
         ]
         let data = try await rawRequest(path: "/service/2/desktop/device_register/", query: query,
                                         body: ["header": ["device_id": 0, "install_id": 0, "cdid": uuid] as [String: Any]] as [String: Any],
-                                        cookies: [])
+                                        cookies: [:])
         let device = J.dict(data["device_id"] != nil ? data : J.dict(data["data"]))
         let did = J.str(device["device_id"]); let iid = J.str(device["install_id"])
         guard !did.isEmpty, !iid.isEmpty else { throw SodaError.message("设备初始化失败，接口可能已变更") }
