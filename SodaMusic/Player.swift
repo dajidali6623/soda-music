@@ -9,6 +9,9 @@ final class Player: ObservableObject {
     @Published var isPlaying = false
     @Published var errorText: String?
     @Published var loading = false
+    @Published var currentTime: Double = 0
+    @Published var duration: Double = 0
+    private var timeObserver: Any?
     private var avPlayer: AVPlayer?
     private var endObserver: NSObjectProtocol?
 
@@ -30,6 +33,10 @@ final class Player: ObservableObject {
     }
     func next() { guard index + 1 < queue.count else { return }; index += 1; Task { await loadCurrent() } }
     func previous() { guard index > 0 else { return }; index -= 1; Task { await loadCurrent() } }
+    func seek(to seconds: Double) {
+        avPlayer?.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
+        currentTime = seconds
+    }
     func toggle() {
         guard let avPlayer else { return }
         if isPlaying { avPlayer.pause() } else { avPlayer.play() }
@@ -58,11 +65,17 @@ final class Player: ObservableObject {
             headers["Referer"] = "https://api.qishui.com/"
             let asset = AVURLAsset(url: playback.url, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
             let item = AVPlayerItem(asset: asset)
+            if let timeObserver { avPlayer?.removeTimeObserver(timeObserver); self.timeObserver = nil }
             avPlayer = AVPlayer(playerItem: item)
             if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
             endObserver = NotificationCenter.default.addObserver(
                 forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.next() }
+            }
+            duration = Double(track.durationMs) / 1000
+            currentTime = 0
+            timeObserver = avPlayer?.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] t in
+                Task { @MainActor in self?.currentTime = t.seconds }
             }
             avPlayer?.play(); isPlaying = true
             updateNowPlaying()

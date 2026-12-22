@@ -28,6 +28,7 @@ struct ContentView: View {
     @State private var loading = false
     @State private var errorText: String?
     @State private var tab = 0
+    @State private var showPlayer = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -37,6 +38,7 @@ struct ContentView: View {
                 .tabItem { Label("我的收藏", systemImage: "heart.fill") }.tag(1)
         }
         .safeAreaInset(edge: .bottom) { miniPlayer }
+        .sheet(isPresented: $showPlayer) { NowPlayingView(player: player) }
         .sheet(isPresented: $showLogin) {
             LoginView { loggedIn = true; Task { await loadAll() } }
         }
@@ -108,6 +110,7 @@ struct ContentView: View {
                 AsyncImage(url: track.coverURL) { $0.resizable().scaledToFill() }
                     placeholder: { Color.secondary.opacity(0.2) }
                     .frame(width: 44, height: 44).clipShape(RoundedRectangle(cornerRadius: 8))
+                    .onTapGesture { showPlayer = true }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(track.name).lineLimit(1).font(.subheadline.weight(.medium))
                     Text(player.errorText ?? track.artists).lineLimit(1)
@@ -189,5 +192,125 @@ struct PlaylistPage: View {
             do { tracks = try await SodaAPI.shared.playlistTracks(id: playlist.id) }
             catch { errorText = (error as? LocalizedError)?.errorDescription }
         }
+    }
+}
+
+
+/// 全屏播放页：封面大图 + 模糊取色背景 + 液态玻璃控制（参考苹果音乐，可区分：气泡点缀、红粉强调）
+struct NowPlayingView: View {
+    @ObservedObject var player: Player
+    @Environment(\.dismiss) private var dismiss
+    @State private var liked = false
+    @State private var scrubbing: Double? = nil
+
+    var body: some View {
+        ZStack {
+            background
+            if let track = player.current {
+                VStack(spacing: 22) {
+                    HStack {
+                        Button { dismiss() } label: {
+                            Image(systemName: "chevron.down").font(.headline)
+                                .frame(width: 40, height: 40).liquidGlassButton()
+                        }
+                        Spacer()
+                        Text("正在播放").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                        Spacer()
+                        Color.clear.frame(width: 40, height: 40)
+                    }
+                    Spacer(minLength: 0)
+                    AsyncImage(url: track.coverURL) { $0.resizable().scaledToFill() }
+                        placeholder: { ZStack { Color.white.opacity(0.15); Image(systemName: "music.note").font(.largeTitle).foregroundStyle(.white) } }
+                        .frame(width: 300, height: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+                        .scaleEffect(player.isPlaying ? 1 : 0.94)
+                        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: player.isPlaying)
+                    VStack(spacing: 6) {
+                        Text(track.name).font(.title2.weight(.bold)).foregroundStyle(.white).lineLimit(1)
+                        Text(track.artists).font(.body).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                        if !track.album.isEmpty {
+                            Text(track.album).font(.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                        }
+                    }
+                    if let e = player.errorText {
+                        Text(e).font(.caption).foregroundStyle(.yellow).multilineTextAlignment(.center)
+                    }
+                    progress
+                    controls(track: track)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 28).padding(.top, 18).padding(.bottom, 30)
+            } else {
+                Text("还没有在播的歌").foregroundStyle(.white)
+            }
+        }
+        .onChange(of: player.current?.id) { liked = false }
+    }
+
+    private var background: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.35, green: 0.05, blue: 0.18), Color(red: 0.08, green: 0.04, blue: 0.14)],
+                           startPoint: .top, endPoint: .bottom)
+            if let url = player.current?.coverURL {
+                AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
+                    .blur(radius: 60).opacity(0.65).scaleEffect(1.4)
+            }
+            Color.black.opacity(0.35)
+            // 汽水气泡点缀
+            ForEach(0..<14, id: \.self) { i in
+                Circle().stroke(.white.opacity(0.14), lineWidth: 1)
+                    .frame(width: CGFloat(8 + (i * 37) % 42))
+                    .offset(x: CGFloat((i * 97) % 340 - 170), y: CGFloat((i * 151) % 700 - 350))
+            }
+        }.ignoresSafeArea()
+    }
+
+    private var progress: some View {
+        let total = max(player.duration, 1)
+        let value = scrubbing ?? player.currentTime
+        return VStack(spacing: 6) {
+            Slider(value: Binding(get: { value }, set: { scrubbing = $0 }), in: 0...total) { editing in
+                if !editing, let v = scrubbing { player.seek(to: v); scrubbing = nil }
+            }.tint(.white)
+            HStack {
+                Text(timeText(value)); Spacer(); Text("-" + timeText(max(total - value, 0)))
+            }.font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+        }
+    }
+
+    private func controls(track: Track) -> some View {
+        HStack(spacing: 26) {
+            Button {
+                liked.toggle()
+                Task { try? await SodaAPI.shared.setLiked(trackID: track.id, on: liked) }
+            } label: {
+                Image(systemName: liked ? "heart.fill" : "heart")
+                    .font(.title3).foregroundStyle(liked ? .pink : .white)
+                    .frame(width: 52, height: 52).liquidGlassButton()
+            }
+            Button { player.previous() } label: {
+                Image(systemName: "backward.fill").font(.title).foregroundStyle(.white)
+                    .frame(width: 60, height: 60).liquidGlassButton()
+            }
+            Button { player.toggle() } label: {
+                ZStack {
+                    if player.loading { ProgressView().tint(.white) }
+                    else { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.largeTitle) }
+                }.foregroundStyle(.white).frame(width: 78, height: 78).liquidGlassButton()
+            }
+            Button { player.next() } label: {
+                Image(systemName: "forward.fill").font(.title).foregroundStyle(.white)
+                    .frame(width: 60, height: 60).liquidGlassButton()
+            }
+            Button { dismiss() } label: {
+                Image(systemName: "list.bullet").font(.title3).foregroundStyle(.white)
+                    .frame(width: 52, height: 52).liquidGlassButton()
+            }
+        }
+    }
+
+    private func timeText(_ s: Double) -> String {
+        let t = Int(s.rounded()); return String(format: "%d:%02d", t / 60, t % 60)
     }
 }
