@@ -17,8 +17,7 @@ final class Player: ObservableObject {
 
     var current: Track? { queue.indices.contains(index) ? queue[index] : nil }
 
-    override init() {
-        super.init()
+    init() {
         // 锁屏/耳机远程控制（最新标准：MPRemoteCommandCenter）
         let center = MPRemoteCommandCenter.shared()
         center.playCommand.addTarget { [weak self] _ in Task { @MainActor in if self?.isPlaying == false { self?.toggle() } }; return .success }
